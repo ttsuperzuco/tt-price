@@ -620,6 +620,24 @@ function render(){
     showBottomBack();
   }
 
+  // ★2026-12-01 まるちゃん「判別がつかない人に共通の料金表を今のバージョンに直して」：
+  //   共通の入口（?v なし＝bit.ly/TTprice）は、言語と男女を選んでもらい、今の4つの料金表（MJ/FJ/MC/FC）へ移る。
+  //   前は言語だけ選ぶと男性・女性の項目が混ざって出ていた（眉が2つ・女性のキャンペーンが一番上・1画面に収まらない）。
+  if (!BASE.length && curPath.length === 0) {
+    hideBox();
+    var CH = [['MJ', '🇯🇵 日本語 料金表（男性）'], ['FJ', '🇯🇵 日本語 料金表（女性）'],
+              ['MC', '🇹🇼 中文 價目表（男士）'], ['FC', '🇹🇼 中文 價目表（女士）']];
+    for (var ci = 0; ci < CH.length; ci++) {
+      (function(v, label){
+        var b = document.createElement('button');
+        setButtonContent(b, label);
+        b.onclick = function(){ location.href = location.pathname + '?v=' + v; };
+        buttons.appendChild(b);
+      })(CH[ci][0], CH[ci][1]);
+    }
+    return;
+  }
+
   var leaf = leafRow();
 
   if (leaf){
