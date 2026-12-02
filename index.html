@@ -433,6 +433,60 @@ function viewFilter(rows){
 }
 curPath = BASE.slice();
 
+// ★2026-12-02 まるちゃん「記録付けて」：お客様が開いた・押した記録を、前のグーグルの料金表と同じ表（TT料金表の AL）へ残す。
+//   11/25にリッチメニューの行き先をこのページへ変えてから、記録が1件も残っていなかった（記録はグーグルのページにしか無かった）。
+//   運ぶ道はネットショップと同じ軽い記録（ズコの窓口の action=hit・who=pricev）＝窓口は無改修。
+//   窓口は1項目20〜40字までなので詰めて送り、サーバーが回収して元の言葉に戻して表へ書く（共通\料金表の閲覧記録.py）。
+//   device＝端末ID.何回目.画面.端末の種類／role＝言語.開き方.入口／view＝出来事
+//   （o 開いた／b表の行番号:名前の頭 ボタン／u表の行番号.何番目 本文のリンク／g開き方 最初の4つのボタン／k 戻る）。
+//   確かめ用（?ttdebug=1）と手元のファイルでは送らない。
+var LOG_PIPE = 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec';
+var LOG_OFF = /[?&]ttdebug=1/.test(location.search) || !/^https?:$/.test(location.protocol);
+var LOG_DEV = (function(){
+  var id = '', n = 1;
+  try {
+    id = localStorage.getItem('tt_price_dev') || '';
+    if (!/^[A-Z0-9]{6}$/.test(id)) {
+      var cs = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      for (var i = 0; i < 6; i++) id += cs.charAt(Math.floor(Math.random() * cs.length));
+      localStorage.setItem('tt_price_dev', id);
+    }
+    n = (parseInt(localStorage.getItem('tt_price_cnt') || '0', 10) || 0) + 1;
+    localStorage.setItem('tt_price_cnt', String(n));
+  } catch (e) { if (!id) id = 'NOSTOR'; }
+  var ua = navigator.userAgent || '', os = 'w', m;
+  if ((m = ua.match(/iPhone OS (\d+)_(\d+)/))) os = 'i' + m[1] + '.' + m[2];
+  else if ((m = ua.match(/Android (\d+)/))) os = 'a' + m[1];
+  else if (/Macintosh/.test(ua)) os = 'm';
+  if ((m = ua.match(/Line\/(\d+\.\d+)/i))) os += 'L' + m[1];
+  else if (/Instagram/i.test(ua)) os += 'I';
+  else if (/FBAN|FBAV|FB_IAB/i.test(ua)) os += 'F';
+  var sc = window.screen ? (screen.width + 'x' + screen.height) : '';
+  return (id + '.' + n + '.' + sc + '.' + os).slice(0, 40);
+})();
+var LOG_ROLE = (function(){
+  var ua = navigator.userAgent || '';
+  var src = /Line\//i.test(ua) ? 'line' : /Instagram/i.test(ua) ? 'ig' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'fb' : 'web';
+  return (String(navigator.language || '').slice(0, 6) + '.' + (VIEW || '-').slice(0, 2) + '.' + src).slice(0, 20);
+})();
+function plog(ev){
+  if (LOG_OFF) return;
+  try {
+    var u = LOG_PIPE + '?action=hit&who=pricev'
+      + '&role=' + encodeURIComponent(LOG_ROLE)
+      + '&device=' + encodeURIComponent(LOG_DEV)
+      + '&view=' + encodeURIComponent(String(ev).slice(0, 20));
+    fetch(u, { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function(){});
+  } catch (e) {}
+}
+// 表の行番号（idx＝料金表タブの行）。押したボタンの行を探す。
+function rowIdxOf(path){
+  var raw = window.__lastRows || [];
+  for (var i = 0; i < raw.length; i++) if (startsWithPath(raw[i].path, path)) return raw[i].idx;
+  return '';
+}
+plog('o');
+
 function escapeHtml(s){
   return String(s)
     .replace(/&/g,"&amp;")
@@ -631,7 +685,7 @@ function render(){
       (function(v, label){
         var b = document.createElement('button');
         setButtonContent(b, label);
-        b.onclick = function(){ location.href = location.pathname + '?v=' + v; };
+        b.onclick = function(){ plog('g' + v); location.href = location.pathname + '?v=' + v; };
         buttons.appendChild(b);
       })(CH[ci][0], CH[ci][1]);
     }
@@ -686,6 +740,7 @@ function render(){
       b.onclick = function(){
         // ★2026-11-26 本文がリンク1つだけのボタンは、押したらそのページ（ブログ等）へ直接移る
         var next = curPath.concat([val]);
+        plog('b' + rowIdxOf(next) + ':' + String(val).slice(0, 10));
         for (var k = 0; k < ROWS.length; k++){
           var rr = ROWS[k];
           if (rr.path.length === next.length && startsWithPath(rr.path, next)) {
@@ -705,7 +760,16 @@ function render(){
   }
 }
 
+// 本文の中のリンクを押した（何番目のリンクかを送る。画像の行はリンクに数えない＝サーバー側も同じ数え方）
+box.addEventListener('click', function(e){
+  var a = e.target && e.target.closest ? e.target.closest('a') : null;
+  if (!a) return;
+  var all = box.querySelectorAll('a');
+  for (var i = 0; i < all.length; i++) if (all[i] === a) { plog('u' + rowIdxOf(curPath) + '.' + i); break; }
+});
+
 function goBack(){
+  plog('k');
   if (curPath.length > BASE.length) curPath.pop();
 
   // Googleの新しい中身が届いていたら、最初の画面に戻った時に入れ替える（見ている途中で飛ばさない）
