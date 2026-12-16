@@ -86,18 +86,18 @@ var IC = {
   eye:   '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#FFF1D6"/><path d="M16 22q16-9 32 0" stroke="#1B2238" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M12 38q20-16 40 0q-20 14-40 0z" fill="#fff" stroke="#C98A12" stroke-width="3"/><circle cx="32" cy="37" r="6" fill="#C98A12"/><path d="M18 33l-3-5M26 29l-1-6M38 29l1-6M46 33l3-5" stroke="#1B2238" stroke-width="2.5" stroke-linecap="round"/></svg>'
 };
 var CATS = ZH ? [
-  ['hair',  '除毛',      MAN ? '鬍鬚・全身・VIO' : 'VIO・腋下・全身'],
+  ['hair',  '除毛',      '日式除毛'],
   ['face',  '臉部保養',  MAN ? '水飛梭・Procell' : '水飛梭・Procell・松脂'],
-  ['scalp', '頭皮護理',  'Procell 生髮・育髮'],
-  ['eye',   MAN ? '眉毛' : '眉毛・睫毛', MAN ? '日式眉毛設計' : '眉毛設計・接睫毛・角蛋白']
+  ['scalp', '頭皮護理',  'Procell'],
+  ['eye',   MAN ? '眉毛' : '眉毛・睫毛', MAN ? '日式眉毛設計' : '角蛋白\n眉毛設計・接睫毛']
 ] : [
-  ['hair',  '脱毛',          MAN ? 'ヒゲ・全身・VIO' : 'VIO・脇・全身'],
+  ['hair',  '脱毛',          '日式脱毛'],
   ['face',  'フェイシャル',  MAN ? 'ハイドラ・プロセル' : 'ハイドラ・プロセル・マツヤニ'],
-  ['scalp', '頭皮ケア',      'プロセル 発毛・育毛'],
-  ['eye',   MAN ? '眉毛' : '眉・まつ毛', MAN ? '眉デザイン' : '眉デザイン・マツエク・ラッシュリフト']
+  ['scalp', '頭皮ケア',      'プロセル'],
+  ['eye',   MAN ? '眉毛' : '眉・まつ毛', MAN ? '眉デザイン' : 'ラッシュリフト\n眉デザイン・マツエク']
 ];
 document.getElementById('h1').textContent = ZH ? '價目表' : '料金表';
-document.getElementById('h2').textContent = ZH ? '請選擇想看的服務（可複選）' : 'ご覧になりたいメニューをお選びください（複数可）';
+document.getElementById('h2').textContent = ZH ? '請選擇想看的類別（可複選）' : 'ご覧になりたいカテゴリーをお選びください（複数可）';
 var go = document.getElementById('go');
 var grid = document.getElementById('grid');
 var picked = {};
@@ -112,6 +112,7 @@ CATS.forEach(function(c){
   d.innerHTML = '<span class="ck"></span>' + IC[c[0]] + '<b></b><small></small>';
   d.querySelector('b').textContent = c[1];
   d.querySelector('small').textContent = c[2];
+  d.querySelector('small').style.whiteSpace = 'pre-line';   // ★2026-12-17 まるちゃん「眉・まつ毛は1行目ラッシュリフト・2行目眉デザイン・マツエク」
   d.onclick = function(){
     if (picked[c[0]]) delete picked[c[0]]; else picked[c[0]] = 1;
     d.classList.toggle('on', !!picked[c[0]]);
