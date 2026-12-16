@@ -25,7 +25,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP"
 .t.on{background:#FFEFF3;border-color:#E8547A}
 .t.on .ck{background:#E8547A;border-color:#E8547A}
 .t.on .ck::after{content:"";position:absolute;left:7px;top:2px;width:7px;height:13px;border:solid #fff;border-width:0 3.5px 3.5px 0;transform:rotate(45deg)}
-.note{color:#C9D2EE;text-align:center;font-size:13px;margin:8px 16px 0}
 .go{display:block;width:calc(100% - 32px);max-width:488px;margin:16px auto 28px;padding:17px;border:0;border-radius:14px;background:#E8547A;color:#fff;font-size:19px;font-weight:800;box-shadow:0 5px 0 #A9304F;cursor:pointer}
 .go:disabled{background:#7C849E;box-shadow:0 5px 0 #4E5571}
 .go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #A9304F}
@@ -34,7 +33,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP"
 <body>
 <div class="head"><h1 id="h1"></h1><p id="h2"></p></div>
 <div class="grid" id="grid"></div>
-<p class="note" id="note"></p>
 <button class="go" id="go" disabled></button>
 <script>
 var V = (function(){ try { return (new URLSearchParams(location.search).get('v') || '').toUpperCase(); } catch (e) { return ''; } })();
@@ -100,7 +98,6 @@ var CATS = ZH ? [
 ];
 document.getElementById('h1').textContent = ZH ? '價目表' : '料金表';
 document.getElementById('h2').textContent = ZH ? '請選擇想看的服務（可複選）' : 'ご覧になりたいメニューをお選びください（複数可）';
-document.getElementById('note').textContent = ZH ? '點選後會出現勾勾，可以選好幾個喔😊' : '押すとチェックが付きます。いくつでもお選びください😊';
 var go = document.getElementById('go');
 var grid = document.getElementById('grid');
 var picked = {};
