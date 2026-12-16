@@ -40,6 +40,47 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP"
 var V = (function(){ try { return (new URLSearchParams(location.search).get('v') || '').toUpperCase(); } catch (e) { return ''; } })();
 if (!/^[FM][JC]$/.test(V)) V = 'FJ';
 var ZH = V.charAt(1) === 'C', MAN = V.charAt(0) === 'M';
+
+// ★2026-12-16 まるちゃん「どのお客様が押したか記録」：料金表のページ（index.html）と同じ記録の道・同じ端末の印で送る。
+//   o＝開いた（性別の画像を押した時刻との突き合わせに使う）／s:<印>＝選んで「選んだ料金表を見る」を押した（h脱毛 f顔 s頭皮 e眉）。
+var LOG_PIPE = 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec';
+var LOG_OFF = /[?&]ttdebug=1/.test(location.search) || !/^https?:$/.test(location.protocol);
+var LOG_DEV = (function(){
+  var id = '', n = 1;
+  try {
+    id = localStorage.getItem('tt_price_dev') || '';
+    if (!/^[A-Z0-9]{6}$/.test(id)) {
+      var cs = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      id = ''; for (var i = 0; i < 6; i++) id += cs.charAt(Math.floor(Math.random() * cs.length));
+      localStorage.setItem('tt_price_dev', id);
+    }
+    n = (parseInt(localStorage.getItem('tt_price_cnt') || '0', 10) || 0) + 1;
+    localStorage.setItem('tt_price_cnt', String(n));
+  } catch (e) { if (!id) id = 'NOSTOR'; }
+  var ua = navigator.userAgent || '', os = 'w', m;
+  if ((m = ua.match(/iPhone OS (\d+)_(\d+)/))) os = 'i' + m[1] + '.' + m[2];
+  else if ((m = ua.match(/Android (\d+)/))) os = 'a' + m[1];
+  else if (/Macintosh/.test(ua)) os = 'm';
+  if ((m = ua.match(/Line\/(\d+\.\d+)/i))) os += 'L' + m[1];
+  else if (/Instagram/i.test(ua)) os += 'I';
+  else if (/FBAN|FBAV|FB_IAB/i.test(ua)) os += 'F';
+  var sc = window.screen ? (screen.width + 'x' + screen.height) : '';
+  return (id + '.' + n + '.' + sc + '.' + os).slice(0, 40);
+})();
+var LOG_ROLE = (function(){
+  var ua = navigator.userAgent || '';
+  var src = /Line\//i.test(ua) ? 'line' : /Instagram/i.test(ua) ? 'ig' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'fb' : 'web';
+  return (String(navigator.language || '').slice(0, 6) + '.' + V + '.' + src).slice(0, 20);
+})();
+function plog(ev){
+  if (LOG_OFF) return;
+  try {
+    fetch(LOG_PIPE + '?action=hit&who=pricev&role=' + encodeURIComponent(LOG_ROLE) + '&device=' + encodeURIComponent(LOG_DEV)
+          + '&view=' + encodeURIComponent(String(ev).slice(0, 20)), { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function(){});
+  } catch (e) {}
+}
+var CODE = { hair: 'h', face: 'f', scalp: 's', eye: 'e' };
+plog('o');
 var IC = {
   hair:  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#FFE1EA"/><path d="M20 44c4-10 6-20 6-28M30 46c2-10 3-20 3-30M40 44c0-9 1-18 4-26" stroke="#E8547A" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M14 30l36 0" stroke="#1B2238" stroke-width="3" stroke-dasharray="4 4"/></svg>',
   face:  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#E3EEFF"/><ellipse cx="32" cy="34" rx="15" ry="18" fill="#fff" stroke="#2E6FD8" stroke-width="3"/><circle cx="26" cy="32" r="2.2" fill="#2E6FD8"/><circle cx="38" cy="32" r="2.2" fill="#2E6FD8"/><path d="M27 41q5 4 10 0" stroke="#2E6FD8" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M48 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F5C84B"/></svg>',
@@ -86,6 +127,7 @@ refresh();
 go.onclick = function(){
   var keys = CATS.map(function(c){ return c[0]; }).filter(function(k){ return picked[k]; });
   if (!keys.length) return;
+  plog('s:' + keys.map(function(k){ return CODE[k]; }).join(''));
   var dbg = /[?&]ttdebug=1/.test(location.search) ? '&ttdebug=1' : '';
   location.href = 'index.html?v=' + V + '&c=' + keys.join('.') + dbg;
 };

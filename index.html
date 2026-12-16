@@ -507,7 +507,8 @@ function rowIdxOf(path){
   for (var i = 0; i < raw.length; i++) if (startsWithPath(raw[i].path, path)) return raw[i].idx;
   return '';
 }
-plog('o');
+// ★2026-12-16 大枠を選ぶページ（sel.html）から来た時は「oc:<印>」（その前に sel.html が「o」を送っている＝突き合わせは1回だけ）
+plog(CATS.length ? 'oc:' + CATS.map(function(k){ return ({hair:'h',face:'f',scalp:'s',eye:'e'})[k]; }).join('') : 'o');
 
 function escapeHtml(s){
   return String(s)
