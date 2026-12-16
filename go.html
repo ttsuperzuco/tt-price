@@ -45,7 +45,10 @@ function go() {
   document.getElementById('msg').innerHTML = 'ページが見つかりませんでした。<br>找不到頁面。';
 }
 if (!off && DEST[to]) {
-  var url = LOG_PIPE + '?action=hit&who=rmgo&role=' + encodeURIComponent(k ? 'k' : '-')
+  // role＝札の有無.開いた所（line＝LINEの中・web＝ふつうのブラウザ）.端末（i＝iPhone・a＝Android・w＝パソコン）
+  var ua = navigator.userAgent || '';
+  var src = /Line\//i.test(ua) ? 'line' : 'web', os = /iPhone|iPad/.test(ua) ? 'i' : /Android/.test(ua) ? 'a' : 'w';
+  var url = LOG_PIPE + '?action=hit&who=rmgo&role=' + encodeURIComponent((k ? 'k' : '-') + '.' + src + '.' + os)
     + '&device=' + encodeURIComponent(dev) + '&view=' + encodeURIComponent((to + (k ? '.' + k : '')).slice(0, 20));
   var sent = false;
   try { sent = navigator.sendBeacon && navigator.sendBeacon(url); } catch (e) {}
