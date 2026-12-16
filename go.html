@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TaiwanTomato</title>
+<style>
+  body{margin:0;font:17px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans TC",sans-serif;background:#1f6f7a;color:#fff;
+       display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center}
+  a{color:#fff}
+</style>
+</head>
+<body>
+<div id="msg">開いています…<br>開啟中…</div>
+<script>
+// ★2026-12-16 まるちゃん「つくりはじめる」：公式LINEのリッチメニューの間のページ（共通\お客様ごとのリッチメニュー.py）。
+//   ボタンを押した記録（誰が・どのボタン）をズコの窓口へ送り、すぐ行き先へ移る。
+//   スマホの印は料金表のページ（index.html）と同じ置き場の印（tt_price_dev）を使う＝同じ置き場なので共有される。
+//   ?to=印（a〜f）／?k=札（その方専用のリンクの時だけ。サーバーが札からお客様を引き、このスマホと結び付ける）。
+//   行き先はここに書く（直しても版は増えない）。確かめ用（?ttdebug=1）と手元のファイルでは送らない。
+var DEST = {
+  a: 'https://taiwantomatotest.my.canva.site/instagram',
+  b: 'https://ameblo.jp/apolli-tw/entrylist.html',
+  c: 'https://liff.line.me/2011645873-ptEzpnsI/shop.html?from=rm',
+  e: 'https://taiwantomatotest.my.canva.site/hours',
+  f: 'https://g.page/r/CdpwybEwR-n1EAc'
+};
+var LOG_PIPE = 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec';
+var q = new URLSearchParams(location.search);
+var to = (q.get('to') || '').slice(0, 1), k = (q.get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12);
+var off = q.get('ttdebug') === '1' || !/^https?:$/.test(location.protocol);
+var dev = '';
+try {
+  dev = localStorage.getItem('tt_price_dev') || '';
+  if (!/^[A-Z0-9]{6}$/.test(dev)) {
+    var cs = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; dev = '';
+    for (var i = 0; i < 6; i++) dev += cs.charAt(Math.floor(Math.random() * cs.length));
+    localStorage.setItem('tt_price_dev', dev);
+  }
+} catch (e) { dev = 'NOSTOR'; }
+function go() {
+  var u = DEST[to];
+  if (u) { location.replace(u); return; }
+  document.getElementById('msg').innerHTML = 'ページが見つかりませんでした。<br>找不到頁面。';
+}
+if (!off && DEST[to]) {
+  var url = LOG_PIPE + '?action=hit&who=rmgo&role=' + encodeURIComponent(k ? 'k' : '-')
+    + '&device=' + encodeURIComponent(dev) + '&view=' + encodeURIComponent((to + (k ? '.' + k : '')).slice(0, 20));
+  var sent = false;
+  try { sent = navigator.sendBeacon && navigator.sendBeacon(url); } catch (e) {}
+  if (!sent) { try { fetch(url, { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function(){}); } catch (e) {} }
+  setTimeout(go, 250);
+} else {
+  go();
+}
+</script>
+</body>
+</html>
