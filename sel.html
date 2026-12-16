@@ -25,6 +25,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP"
 .t.on{background:#FFEFF3;border-color:#E8547A}
 .t.on .ck{background:#E8547A;border-color:#E8547A}
 .t.on .ck::after{content:"";position:absolute;left:7px;top:2px;width:7px;height:13px;border:solid #fff;border-width:0 3.5px 3.5px 0;transform:rotate(45deg)}
+.multi{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:999px;background:#E8547A;color:#fff;font-size:17px;font-weight:800;box-shadow:0 3px 0 #A9304F}
 .go{display:block;width:calc(100% - 32px);max-width:488px;margin:16px auto 28px;padding:17px;border:0;border-radius:14px;background:#E8547A;color:#fff;font-size:19px;font-weight:800;box-shadow:0 5px 0 #A9304F;cursor:pointer}
 .go:disabled{background:#7C849E;box-shadow:0 5px 0 #4E5571}
 .go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #A9304F}
@@ -97,7 +98,9 @@ var CATS = ZH ? [
   ['eye',   MAN ? '眉毛' : '眉・まつ毛', MAN ? '眉デザイン' : 'ラッシュリフト\n眉デザイン・マツエク']
 ];
 document.getElementById('h1').textContent = ZH ? '價目表' : '料金表';
-document.getElementById('h2').textContent = ZH ? '請選擇想看的類別（可複選）' : 'ご覧になりたいカテゴリーをお選びください（複数可）';
+// ★2026-12-17 まるちゃん「複数可はめだつように」＝見出しの下にピンクの札で別に出す
+document.getElementById('h2').innerHTML = (ZH ? '請選擇想看的類別' : 'ご覧になりたいカテゴリーをお選びください')
+  + '<br><span class="multi">' + (ZH ? '✔ 可複選' : '✔ 複数選べます') + '</span>';
 var go = document.getElementById('go');
 var grid = document.getElementById('grid');
 var picked = {};
