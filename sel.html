@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>TaiwanTomato料金表</title>
+<!-- ★2026-12-16 まるちゃん「料金表が欲しいサービスの大枠を画像で選ばせたい・複数選べるように」
+     性別を選んだ後に開くページ。?v=FJ/FC/MJ/MC（言語と男女）。押すとチェックが付き、
+     「選んだ料金表を見る」で今の料金表のページ（index.html）を ?c=hair.face のように選んだ分だけに絞って開く。
+     料金表の中身はここに書かない（index.html と同じ1か所＝料金表の表から出る）。 -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Noto Sans TC","Microsoft JhengHei",sans-serif;background:#2A3555;min-height:100vh;color:#1B2238}
+.head{background:#1B2238;padding:26px 16px 22px;text-align:center}
+.head h1{color:#fff;font-size:30px;font-weight:800;letter-spacing:2px}
+.head p{color:#F5C84B;font-size:17px;font-weight:700;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 16px 8px;max-width:520px;margin:0 auto}
+.t{position:relative;background:#F4F5FA;border-radius:16px;border:4px solid #C9CFE0;box-shadow:0 5px 0 #1a2140;padding:18px 6px 16px;text-align:center;cursor:pointer;user-select:none;transition:transform .08s}
+.t:active{transform:translateY(3px);box-shadow:0 2px 0 #1a2140}
+.t svg{width:54px;height:54px;display:block;margin:0 auto 10px}
+.t b{display:block;font-size:19px;font-weight:800;line-height:1.3}
+.t small{display:block;font-size:11.5px;color:#5A6380;margin-top:5px;line-height:1.35}
+.t .ck{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:3px solid #C9CFE0;background:#fff}
+.t.on{background:#FFEFF3;border-color:#E8547A}
+.t.on .ck{background:#E8547A;border-color:#E8547A}
+.t.on .ck::after{content:"";position:absolute;left:7px;top:2px;width:7px;height:13px;border:solid #fff;border-width:0 3.5px 3.5px 0;transform:rotate(45deg)}
+.note{color:#C9D2EE;text-align:center;font-size:13px;margin:8px 16px 0}
+.go{display:block;width:calc(100% - 32px);max-width:488px;margin:16px auto 28px;padding:17px;border:0;border-radius:14px;background:#E8547A;color:#fff;font-size:19px;font-weight:800;box-shadow:0 5px 0 #A9304F;cursor:pointer}
+.go:disabled{background:#7C849E;box-shadow:0 5px 0 #4E5571}
+.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #A9304F}
+</style>
+</head>
+<body>
+<div class="head"><h1 id="h1"></h1><p id="h2"></p></div>
+<div class="grid" id="grid"></div>
+<p class="note" id="note"></p>
+<button class="go" id="go" disabled></button>
+<script>
+var V = (function(){ try { return (new URLSearchParams(location.search).get('v') || '').toUpperCase(); } catch (e) { return ''; } })();
+if (!/^[FM][JC]$/.test(V)) V = 'FJ';
+var ZH = V.charAt(1) === 'C', MAN = V.charAt(0) === 'M';
+var IC = {
+  hair:  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#FFE1EA"/><path d="M20 44c4-10 6-20 6-28M30 46c2-10 3-20 3-30M40 44c0-9 1-18 4-26" stroke="#E8547A" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M14 30l36 0" stroke="#1B2238" stroke-width="3" stroke-dasharray="4 4"/></svg>',
+  face:  '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#E3EEFF"/><ellipse cx="32" cy="34" rx="15" ry="18" fill="#fff" stroke="#2E6FD8" stroke-width="3"/><circle cx="26" cy="32" r="2.2" fill="#2E6FD8"/><circle cx="38" cy="32" r="2.2" fill="#2E6FD8"/><path d="M27 41q5 4 10 0" stroke="#2E6FD8" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M48 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F5C84B"/></svg>',
+  scalp: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#E2F5E7"/><path d="M16 40q0-20 16-20t16 20" fill="#fff" stroke="#2E9A55" stroke-width="3"/><path d="M32 20c0-6 0-9-2-12M32 20c2-5 5-8 9-9M32 20c-3-4-7-6-11-6" stroke="#2E9A55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M14 40h36" stroke="#2E9A55" stroke-width="3" stroke-linecap="round"/></svg>',
+  eye:   '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#FFF1D6"/><path d="M16 22q16-9 32 0" stroke="#1B2238" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M12 38q20-16 40 0q-20 14-40 0z" fill="#fff" stroke="#C98A12" stroke-width="3"/><circle cx="32" cy="37" r="6" fill="#C98A12"/><path d="M18 33l-3-5M26 29l-1-6M38 29l1-6M46 33l3-5" stroke="#1B2238" stroke-width="2.5" stroke-linecap="round"/></svg>'
+};
+var CATS = ZH ? [
+  ['hair',  '除毛',      MAN ? '鬍鬚・全身・VIO' : 'VIO・腋下・全身'],
+  ['face',  '臉部保養',  MAN ? '水飛梭・Procell' : '水飛梭・Procell・松脂'],
+  ['scalp', '頭皮護理',  'Procell 生髮・育髮'],
+  ['eye',   MAN ? '眉毛' : '眉毛・睫毛', MAN ? '日式眉毛設計' : '眉毛設計・接睫毛・角蛋白']
+] : [
+  ['hair',  '脱毛',          MAN ? 'ヒゲ・全身・VIO' : 'VIO・脇・全身'],
+  ['face',  'フェイシャル',  MAN ? 'ハイドラ・プロセル' : 'ハイドラ・プロセル・マツヤニ'],
+  ['scalp', '頭皮ケア',      'プロセル 発毛・育毛'],
+  ['eye',   MAN ? '眉毛' : '眉・まつ毛', MAN ? '眉デザイン' : '眉デザイン・マツエク・ラッシュリフト']
+];
+document.getElementById('h1').textContent = ZH ? '價目表' : '料金表';
+document.getElementById('h2').textContent = ZH ? '請選擇想看的服務（可複選）' : 'ご覧になりたいメニューをお選びください（複数可）';
+document.getElementById('note').textContent = ZH ? '點選後會出現勾勾，可以選好幾個喔😊' : '押すとチェックが付きます。いくつでもお選びください😊';
+var go = document.getElementById('go');
+var grid = document.getElementById('grid');
+var picked = {};
+function refresh(){
+  var n = Object.keys(picked).length;
+  go.disabled = !n;
+  go.textContent = ZH ? (n ? '查看所選的價目表' : '請選擇服務') : (n ? '選んだ料金表を見る' : 'メニューをお選びください');
+}
+CATS.forEach(function(c){
+  var d = document.createElement('div');
+  d.className = 't'; d.setAttribute('role', 'checkbox'); d.setAttribute('aria-checked', 'false');
+  d.innerHTML = '<span class="ck"></span>' + IC[c[0]] + '<b></b><small></small>';
+  d.querySelector('b').textContent = c[1];
+  d.querySelector('small').textContent = c[2];
+  d.onclick = function(){
+    if (picked[c[0]]) delete picked[c[0]]; else picked[c[0]] = 1;
+    d.classList.toggle('on', !!picked[c[0]]);
+    d.setAttribute('aria-checked', picked[c[0]] ? 'true' : 'false');
+    refresh();
+  };
+  grid.appendChild(d);
+});
+refresh();
+go.onclick = function(){
+  var keys = CATS.map(function(c){ return c[0]; }).filter(function(k){ return picked[k]; });
+  if (!keys.length) return;
+  var dbg = /[?&]ttdebug=1/.test(location.search) ? '&ttdebug=1' : '';
+  location.href = 'index.html?v=' + V + '&c=' + keys.join('.') + dbg;
+};
+</script>
+</body>
+</html>

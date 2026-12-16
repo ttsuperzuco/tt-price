@@ -416,7 +416,29 @@ function arrange(rows){
   moved.forEach(function(r){ var n = parseInt(rowMark(r, '位置'), 10) || 1; rest.splice(Math.min(Math.max(n - 1, 0), rest.length), 0, r); });
   return rest;
 }
-function viewFilter(rows){
+// ★2026-12-16 まるちゃん「今の料金表から必要な物だけを残して表示」：大枠を選ぶページ（sel.html）から ?c=hair.face のように来たら、
+//   選んだ大枠の項目だけを残す。項目の名前（料金表の表の2列目）にこの言葉が入っていれば残す（キャンペーンも名前で振り分ける）。
+var CAT_KEYS = {
+  hair:  ['無痛脱毛', '無痛除毛', '脱毛】', '除毛】', '脱毛＋', '除毛＋'],
+  face:  ['ハイドラ', '水飛梭', 'プロセル顔', '臉部肌膚', 'マツヤニ', '松脂'],
+  scalp: ['プロセル頭皮', '頭皮護理'],
+  eye:   ['眉', 'ラッシュリフト', 'Lash Lift', '睫毛']
+};
+var CATS = (function(){ try { return ((new URLSearchParams(location.search).get('c') || '').match(/[a-z]+/g) || []).filter(function(k){ return CAT_KEYS[k]; }); } catch (e) { return []; } })();
+function catFilter(rows){
+  if (!CATS.length) return rows;
+  var out = rows.filter(function(r){
+    var name = r.path[1] || '';
+    for (var i = 0; i < CATS.length; i++) {
+      var ks = CAT_KEYS[CATS[i]];
+      for (var j = 0; j < ks.length; j++) if (name.indexOf(ks[j]) >= 0) return true;
+    }
+    return false;
+  });
+  return out.length ? out : rows;     // 1つも残らない時は全部を出す（白い画面にしない）
+}
+function viewFilter(rows){ return catFilter(viewFilter0(rows)); }
+function viewFilter0(rows){
   if (!BASE.length) return arrange(rows);
   var out = rows.filter(function(r){
     if (r.path[0] !== BASE[0]) return false;
@@ -710,6 +732,15 @@ function render(){
     return;
   }
 
+  // ★2026-12-16 大枠を選んで来て、残ったのが1つだけなら、そのまま開く（1回目だけ）
+  if (CATS.length && isTop && opts.length === 1 && !window.__catAutoOpened) {
+    window.__catAutoOpened = true;
+    var only0 = leafOf(curPath.concat([opts[0]]));
+    var one = only0 ? stripTag(only0.body).trim() : '';
+    if (/^https?:\/\/\S+$/.test(one) && !IMG_LINE.test(one)) { location.replace(one); return; }
+    curPath.push(opts[0]); render(); return;
+  }
+
   for (var i = 0; i < opts.length; i++){
     (function(val){
       var b = document.createElement('button');
@@ -758,6 +789,16 @@ function render(){
       buttons.appendChild(b);
     })(opts[i]);
   }
+  if (CATS.length && isTop) {      // 選んだ分だけを出している時は、一番下に「すべてのメニューを見る」
+    var all = document.createElement('button');
+    setButtonContent(all, VIEW.charAt(1) === 'C' ? '📋 查看全部服務項目' : '📋 すべてのメニューを見る');
+    all.onclick = function(){ plog('call'); location.href = location.pathname + '?v=' + VIEW; };
+    buttons.appendChild(all);
+  }
+}
+function leafOf(path){
+  for (var i = 0; i < ROWS.length; i++) if (ROWS[i].path.length === path.length && startsWithPath(ROWS[i].path, path)) return ROWS[i];
+  return null;
 }
 
 // 本文の中のリンクを押した（何番目のリンクかを送る。画像の行はリンクに数えない＝サーバー側も同じ数え方）
