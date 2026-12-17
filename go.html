@@ -29,6 +29,8 @@ var DEST = {
 // ★2026-12-17 p＝性別の画像を押した方への返事のリンク（共通\お客様ごとのリッチメニュー.py）→ 大枠を選ぶページ（?v=FJ 等をそのまま渡す）
 (function(){ var v = (new URLSearchParams(location.search).get('v') || '').toUpperCase();
   if (/^[FM][JC]$/.test(v)) DEST.p = 'https://ttsuperzuco.github.io/tt-price/sel.html?v=' + v; })();
+// ★2026-12-18 q＝来店済で男女か国籍の印が無い方への料金表ボタンの返事のリンク → 4つから選ぶ共通の料金表（bit.ly/TTprice と同じ行き先）
+DEST.q = 'https://ttsuperzuco.github.io/tt-price/';
 var LOG_PIPE = 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec';
 var q = new URLSearchParams(location.search);
 var to = (q.get('to') || '').slice(0, 1), k = (q.get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12);
