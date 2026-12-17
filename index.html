@@ -790,12 +790,6 @@ function render(){
       buttons.appendChild(b);
     })(opts[i]);
   }
-  if (CATS.length && isTop) {      // 選んだ分だけを出している時は、一番下に「すべてのメニューを見る」
-    var all = document.createElement('button');
-    setButtonContent(all, VIEW.charAt(1) === 'C' ? '📋 查看全部服務項目' : '📋 すべてのメニューを見る');
-    all.onclick = function(){ plog('call'); location.href = location.pathname + '?v=' + VIEW; };
-    buttons.appendChild(all);
-  }
 }
 function leafOf(path){
   for (var i = 0; i < ROWS.length; i++) if (ROWS[i].path.length === path.length && startsWithPath(ROWS[i].path, path)) return ROWS[i];
