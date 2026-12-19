@@ -48,6 +48,10 @@ DEST.g = 'https://www.facebook.com/profile.php?id=61552252686053&locale=ja_JP'; 
   var byType = { FJ: IG.J, MJ: IG.J, FC: IG.W, MC: IG.N };
   if (byType[v]) DEST.a = byType[v];
   else if (/^ja/i.test(navigator.language || '')) DEST.a = IG.J;
+  else {   // ★2026-12-19 まるちゃん「公開して」：Canva の選ぶページ → 同じ見た目の ig.html（どれを押したか記録が残る。札 k をそのまま渡す）
+    var kk = (new URLSearchParams(location.search).get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12);
+    DEST.a = 'https://ttsuperzuco.github.io/tt-price/ig.html' + (kk ? '?k=' + kk : '');
+  }
 })();
 var LOG_PIPE = 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec';
 var q = new URLSearchParams(location.search);

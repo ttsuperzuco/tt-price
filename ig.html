@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Taiwan Tomato Instagram</title>
+<style>
+  html,body{margin:0;min-height:100%;background:#1c819e}
+  body{font-family:"Noto Sans JP","Noto Sans TC",-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:#fff;
+       display:flex;justify-content:center;min-height:100vh}
+  .wrap{width:100%;max-width:400px;padding:150px 22px 60px;box-sizing:border-box;text-align:center}
+  .icon{width:48px;height:48px;display:block;margin:0 auto 8px}
+  h1{font-family:"Cormorant Garamond","Times New Roman",serif;font-weight:400;font-size:38px;letter-spacing:.06em;margin:0 0 22px}
+  .lead{font-size:14px;font-weight:700;letter-spacing:.08em;margin:0 0 6px}
+  .lead.zh{color:#f0f3af;font-size:13px;margin-bottom:40px}
+  a.btn{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0 auto 12px;padding:8px 16px;box-sizing:border-box;
+        border:1px solid #fff;border-radius:3px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.06em;line-height:1.5}
+  a.btn:active{background:rgba(255,255,255,.15)}
+  .foot{margin-top:60px;font-size:14px;letter-spacing:.03em}
+  .foot img{width:30px;display:block;margin:0 auto 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="icon" src="ig/ig_icon.png" alt="">
+  <h1>Instagram</h1>
+  <p class="lead">キャンペーン・お得情報がアップされます！</p>
+  <p class="lead zh">我們會隨時更新折扣和優惠資訊！</p>
+  <a class="btn" data-to="j" href="https://www.instagram.com/taiwan_tomato.san/">日本語 インスタグラム（男女共用）</a>
+  <a class="btn" data-to="w" href="https://www.instagram.com/taiwantomato_tw/">中文&nbsp;&nbsp;女性專用 Instagram</a>
+  <a class="btn" data-to="n" href="https://www.instagram.com/taiwantomato_men/">中文&nbsp;&nbsp;男性專用 Instagram</a>
+  <a class="btn" data-to="g" href="https://www.facebook.com/profile.php?id=61552252686053&amp;locale=ja_JP">中文&nbsp;&nbsp;Facebook（男女共用）</a>
+  <div class="foot"><img src="ig/crown.svg" alt="">TaiwanTomato</div>
+</div>
+<script>
+// ★2026-12-19 まるちゃん「インスタも記録して」：メニューの「Instagram」で開く、アカウントを選ぶページ
+//   （前は Canva の taiwantomatotest.my.canva.site/instagram。見た目・文・行き先は同じ）。
+//   押したら間のページ（go.html?to=j/w/n/g）を通す＝誰がどのアカウントを押したかの記録が残る（k＝その方の札をそのまま渡す）。
+//   記録が送れない時（確かめ用 ?ttdebug=1・手元のファイル）は、ふつうのリンクのまま直接開く。
+(function(){
+  var q = new URLSearchParams(location.search);
+  var k = (q.get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12);
+  if (q.get('ttdebug') === '1' || !/^https?:$/.test(location.protocol)) return;
+  var bs = document.querySelectorAll('a.btn');
+  for (var i = 0; i < bs.length; i++) {
+    bs[i].href = 'go.html?to=' + bs[i].getAttribute('data-to') + (k ? '&k=' + k : '');
+  }
+})();
+</script>
+</body>
+</html>
