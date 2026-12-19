@@ -34,6 +34,21 @@ var DEST = {
   if (/^[FM][JC]$/.test(v)) DEST.p = 'https://ttsuperzuco.github.io/tt-price/sel.html?v=' + v; })();
 // ★2026-12-18 q＝来店済で男女か国籍の印が無い方への料金表ボタンの返事のリンク → 4つから選ぶ共通の料金表（bit.ly/TTprice と同じ行き先）
 DEST.q = 'https://ttsuperzuco.github.io/tt-price/';
+// ★2026-12-19 まるちゃん「言語・性別画像おして、設定がかくていしたら、INSTAはそのインスタに直接飛ぶようにする
+//   画像をおしてなかったら、スマホの言語が日本語なら日本IGに飛ばす。スマホの言語が中国語で、性別おしてなかったら今のままでいい」
+//   行き先（同日 まるちゃんOK）＝台湾女性 taiwantomato_tw／台湾男性 taiwantomato_men／日本女性・日本男性 taiwan_tomato.san。
+//   v（FJ/MJ/FC/MC）はその方だけのメニューのインスタのボタンに、サーバーが男女・国籍の印から付ける（共通\お客様ごとのリッチメニュー.py）。
+//   j／w／n／g＝選ぶページ（ig.html）で押したアカウント（日本／台湾女性／台湾男性／Facebook）＝押した記録を残してから開く。
+var IG = { J: 'https://www.instagram.com/taiwan_tomato.san/', W: 'https://www.instagram.com/taiwantomato_tw/',
+           N: 'https://www.instagram.com/taiwantomato_men/' };
+DEST.j = IG.J; DEST.w = IG.W; DEST.n = IG.N;
+DEST.g = 'https://www.facebook.com/profile.php?id=61552252686053&locale=ja_JP';   // 選ぶページの Facebook（男女共用）
+(function(){
+  var v = (new URLSearchParams(location.search).get('v') || '').toUpperCase();
+  var byType = { FJ: IG.J, MJ: IG.J, FC: IG.W, MC: IG.N };
+  if (byType[v]) DEST.a = byType[v];
+  else if (/^ja/i.test(navigator.language || '')) DEST.a = IG.J;
+})();
 var LOG_PIPE = 'https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec';
 var q = new URLSearchParams(location.search);
 var to = (q.get('to') || '').slice(0, 1), k = (q.get('k') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12);
