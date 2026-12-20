@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>ホホバエッセンスの秘密｜TaiwanTomato</title>
+<!-- ★2026-12-20 中継のページ：bit.ly → ここで「誰が開いたか」を記録 → すぐグーグルのページへ（見た目は無い・一瞬で移る） -->
+</head><body style="margin:0;background:#fff">
+<script>
+// ★2026-12-20 まるちゃん「誰がリンクを押したか知りたい」：案内のLINEのリンクは bit.ly/名前#お客様ごとの短い文字。
+//   「#」の後ろは bit.ly を通っても残るので、ここで読んで、料金表と同じ軽い記録の道（ズコの窓口 action=hit・who=linkv）へ送る。
+//   role=ページの印.端末／device=短い文字。サーバーが文字→お客様に戻して記録する（共通\リンクを開いた記録.py）。
+//   読んだら「#…」はアドレスから消す（転送された時に他の人の文字が付いて行かないように）。
+(function(){
+  var m = /^#([a-z0-9]{3,10})$/.exec(location.hash || '');
+  if (m && /^https?:$/.test(location.protocol)) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var ua = navigator.userAgent || '', os = 'w', k;
+    if ((k = ua.match(/iPhone OS (\d+)/))) os = 'i' + k[1]; else if ((k = ua.match(/Android (\d+)/))) os = 'a' + k[1];
+    if (/Line\//i.test(ua)) os += 'L';
+    try {
+      fetch('https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec'
+        + '?action=hit&who=linkv&role=SJ.' + os + '&device=' + m[1] + '&view=o',
+        { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function(){});
+    } catch (e) {}
+  }
+  location.replace('https://sites.google.com/view/jojoba1');
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://sites.google.com/view/jojoba1"></noscript>
+</body></html>
