@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>ご予約可能時間（ここ押してください）｜TaiwanTomato</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TaiwanTomato">
+<meta property="og:title" content="ご予約可能時間（ここ押してください）">
+<meta property="og:description" content="TaiwanTomato">
+<meta name="twitter:card" content="summary">
+<!-- 2026-12-21 まるちゃん「リンクだして」「これで」＝空き時間の配信の文に入れるリンク（bit.ly/TTakiFJ）の行き先。
+     中身の画像（TTakiFJ-1.jpg）だけを配信のたびに新しくする（bit.lyの行き先は変えない）。
+     LINEのプレビューに古いカレンダーが残らないよう、og:image は付けない。 -->
+<style>
+  html,body{margin:0;padding:0;background:#2C7A99;}
+  .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;}
+  img{display:block;width:100%;height:auto;max-width:820px;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <img src="TTakiFJ-1.jpg?v=20261221113336" alt="ご予約可能時間（ここ押してください）">
+  </div>
+<script>
+// 案内のLINEのリンクは bit.ly/名前#お客様ごとの短い文字。「#」の後ろを読んで、誰が開いたかを記録する（共通\リンクを開いた記録.py）。
+(function(){
+  var m = /^#([a-z0-9]{3,10})$/.exec(location.hash || '');
+  if (m && /^https?:$/.test(location.protocol)) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    var ua = navigator.userAgent || '', os = 'w', k;
+    if ((k = ua.match(/iPhone OS (\d+)/))) os = 'i' + k[1]; else if ((k = ua.match(/Android (\d+)/))) os = 'a' + k[1];
+    if (/Line\//i.test(ua)) os += 'L';
+    try {
+      fetch('https://script.google.com/macros/s/AKfycbzSxho3e4CHyAuoymGlzcVwGnLshGoCg53zY18laLrHMq5Cun_pBv8XgRsNxKMDxlKwUA/exec'
+        + '?action=hit&who=linkv&role=AKJ.' + os + '&device=' + m[1] + '&view=o',
+        { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function(){});
+    } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
